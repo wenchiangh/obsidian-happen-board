@@ -1,7 +1,7 @@
 // What a board's notes mean. Nothing here is stored: which event speaks for an item, its section, its colour and the
 // warnings are all worked out from the notes each time. No Obsidian in this file, so the tests can run it.
 import type { Table } from './table.ts';
-import { at, DAY, HOUR, label, past, readTime } from './time.ts';
+import { at, DAY, HOUR, isDay, label, past, readTime, type Axis, type Range } from './time.ts';
 
 export const COLOURS = ['blue', 'green', 'red', 'amber', 'pink', 'grey'] as const;
 export type Colour = (typeof COLOURS)[number];
@@ -10,6 +10,8 @@ export type Colour = (typeof COLOURS)[number];
 export const COLUMNS = ['Time', 'Item', 'Kind', 'What happened', 'Settled'];
 /** Properties of an item that are used, or are Obsidian's own. Any other property is shown as it is. */
 const NOT_SHOWN = ['type', 'step', 'closed', 'tags', 'aliases', 'cssclasses'];
+/** Clocks differ a little, so an event may be this far ahead. */
+const AHEAD = HOUR / 4;
 /** The section for whatever says nothing about where it belongs. */
 export const REST = 'Other';
 
@@ -164,7 +166,7 @@ export function readEvents(tables: (Table & { archived: boolean })[], kinds: Map
 		const note = items.get(item);
 		if (!note) warnings.push(`No item "${item}" for: ${event.text}`);
 		else if (note.properties.closed && event.open) warnings.push(`"${item}" is closed, but this is still open: ${event.text}`);
-		if (past(time, now) < -HOUR / 4) warnings.push(`This event of "${item}" is in the future: ${event.text}`);
+		if (past(time, now) < -AHEAD) warnings.push(`This event of "${item}" is in the future: ${event.text}`);
 		const others = events.get(item);
 		if (others) others.push(event);
 		else events.set(item, [event]);
@@ -207,6 +209,17 @@ export function readItem(note: Note, events: BoardEvent[], kinds: Map<string, Ki
 		section: kind?.section ?? REST,
 		trouble,
 	};
+}
+
+/**
+ * The events with a place on the timeline, and the latest one if it has none there. So the latest event of an item can
+ * always be seen. An event of today without a clock time has no place among today's hours.
+ */
+export function onTimeline(events: BoardEvent[], { start }: Axis, range: Range, now: number): { placed: BoardEvent[]; earlier: BoardEvent | undefined } {
+	const happened = events.filter((e) => past(e.time, now) >= -AHEAD);
+	const placed = happened.filter((e) => at(e.time) >= start && !(range === 'Today' && isDay(e.time)));
+	const latest = happened[happened.length - 1];
+	return { placed, earlier: latest && !placed.includes(latest) ? latest : undefined };
 }
 
 /** Trouble first, then the longest waiting. */

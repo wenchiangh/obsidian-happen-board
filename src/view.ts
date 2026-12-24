@@ -1,5 +1,5 @@
 import { BasesView, debounce, Platform, TFile, Vault, type BasesAllOptions, type QueryController } from 'obsidian';
-import { archivable, byName, plain, readChecks, readEvents, readItem, readKinds, readTypes, sortItems, type BoardEvent, type Item, type Kind, type Note } from './board.ts';
+import { archivable, byName, onTimeline, plain, readChecks, readEvents, readItem, readKinds, readTypes, sortItems, type BoardEvent, type Item, type Kind, type Note } from './board.ts';
 import { readTable } from './table.ts';
 import { at, axis, label, lasted, RANGES, readTime, type Axis, type Range } from './time.ts';
 
@@ -13,7 +13,8 @@ export const archiveOption: BasesAllOptions = { type: 'slider', key: 'archive_af
 export abstract class HappenView extends BasesView {
 	protected readonly el: HTMLElement;
 	protected range: Range = 'Today';
-	protected wide = false;
+	/** From wide to small, by the width of the view. */
+	protected size: 'wide' | 'mid' | 'narrow' | 'small' = 'wide';
 	protected now = Date.now();
 	protected checked: string | null = null;
 	protected kinds = new Map<string, Kind>();
@@ -22,7 +23,6 @@ export abstract class HappenView extends BasesView {
 	protected axis: Axis = { start: 0, from: 0, ticks: [] };
 	private warnings: string[] = [];
 	private allWarnings = false;
-	private size = '';
 	private loaded = false;
 	private run = 0;
 
@@ -169,7 +169,6 @@ export abstract class HappenView extends BasesView {
 		if (!width || size === this.size) return;
 		this.size = size;
 		for (const s of ['mid', 'narrow', 'small']) this.el.toggleClass(s, s === size);
-		this.wide = size === 'wide';
 		this.redraw();
 	}
 
@@ -203,6 +202,9 @@ export abstract class HappenView extends BasesView {
 	// --- words and places in time
 	protected label(when: string) {
 		return label(when, this.now);
+	}
+	protected onTimeline(item: Item) {
+		return onTimeline(item.events, this.axis, this.range, this.now);
 	}
 	protected inRange(item: Item): BoardEvent[] {
 		return item.events.filter((e) => at(e.time) >= this.axis.start);

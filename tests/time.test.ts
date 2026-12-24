@@ -27,7 +27,11 @@ test('today starts at 8:00, or earlier if something happened earlier', () => {
 	assert.equal(hour(['2026-01-10 11:00']), 8);
 	assert.equal(hour(['2026-01-10 06:20', '2026-01-09 03:00']), 6);
 	assert.equal(axis('Today', [], NOW).start, new Date(NOW).setHours(0, 0, 0, 0));
-	assert.equal(axis('All', ['2025-11-01'], NOW).ticks.length, 4);
+	assert.equal(axis('All', ['2026-02-01'], at('2026-03-31 12:00')).ticks.length, 3);
+	assert.equal(axis('All', ['2025-11-01'], NOW).ticks.length, 2, 'fewer if they need a year');
+	const hours = (now: string, first: string) => axis('Today', [first], at(now)).ticks.map((t) => t.label).join(' ');
+	assert.equal(hours('2026-01-10 19:40', '2026-01-10 09:00'), '9:00 12:00 15:00 18:00');
+	assert.equal(hours('2026-01-10 21:40', '2026-01-10 00:21'), '6:00 12:00 18:00', 'fewer on a long day');
 });
 
 test('days stay whole when the clock changes', () => {

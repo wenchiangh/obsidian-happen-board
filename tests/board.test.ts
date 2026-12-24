@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { archivable, byName, COLUMNS, plain, readChecks, readEvents, readItem, readKinds, readTypes, sectionNames, sortItems, type Note, type Properties } from '../src/board.ts';
+import { archivable, byName, COLUMNS, onTimeline, plain, readChecks, readEvents, readItem, readKinds, readTypes, sectionNames, sortItems, type Note, type Properties } from '../src/board.ts';
 import { readTable } from '../src/table.ts';
-import { at } from '../src/time.ts';
+import { at, axis, type Range } from '../src/time.ts';
 
 const NOW = at('2026-01-10 21:40');
 const note = (name: string, properties: Properties = {}): Note => ({ name, path: `Items/${name}.md`, properties });
@@ -153,6 +153,27 @@ test('an event of today without a clock time is not in the future', () => {
 	assert.equal(at8('| 2026-01-10 08:20 | [[A]] | Note |'), 1);
 	assert.equal(at8('2026-01-10 | [[A]] | Note'), 1);
 	assert.equal(at8('| 2026-01-10 | [[A]], [[B]] | Note |'), 1);
+});
+
+test('the latest event can always be seen, on the timeline or left of it', () => {
+	const seen = (range: Range, now: string, ...times: string[]) => {
+		const items = new Map([['A', { name: 'A', path: 'A.md', properties: {} }]]);
+		const rows = times.map((t) => `| ${t} | [[A]] | Note | ${t} |  |`).join('\n');
+		const table = readTable(`| Time | Item | Kind | What happened | Settled |\n|---|---|---|---|---|\n${rows}`);
+		const events = readEvents([{ ...table, archived: false }], KINDS, items, at(now)).events.get('A') ?? [];
+		const { placed, earlier } = onTimeline(events, axis(range, times, at(now)), range, at(now));
+		return [placed.map((e) => e.text), earlier?.text];
+	};
+	const [old, last, today] = ['2026-01-01 09:00', '2026-01-09 21:16', '2026-01-10 09:30'];
+	assert.deepEqual(seen('Today', '2026-01-10 10:00', old, last), [[], last]);
+	assert.deepEqual(seen('Today', '2026-01-10 10:00', last, today), [[today], undefined]);
+	assert.deepEqual(seen('7 days', '2026-01-10 10:00', old), [[], old]);
+	assert.deepEqual(seen('All', '2026-01-10 10:00', old, last), [[old, last], undefined]);
+	assert.deepEqual(seen('Today', '2026-01-10 10:00', last, '2026-01-10'), [[], '2026-01-10'], 'a day alone has no hour');
+	assert.deepEqual(seen('7 days', '2026-01-10 08:00', '2026-01-10'), [['2026-01-10'], undefined], 'even before noon');
+	assert.deepEqual(seen('Today', '2026-01-10 10:00', last, '2026-01-10 11:00'), [[], last], 'what is still to come is a mistake');
+	assert.deepEqual(seen('Today', '2026-01-10 10:00', last, '2026-01-10 10:05'), [['2026-01-10 10:05'], undefined], 'but clocks differ a little');
+	assert.deepEqual(seen('Today', '2026-01-10 10:00'), [[], undefined]);
 });
 
 test('a late check gives a warning, and so does one that cannot be read', () => {

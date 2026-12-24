@@ -1,13 +1,14 @@
 import { setTooltip } from 'obsidian';
 import { sectionNames, type BoardEvent, type Colour, type Item, type Kind } from './board.ts';
 import { drawMark, drawSteps } from './marks.ts';
-import { at, isDay, readTime } from './time.ts';
+import { at, readTime } from './time.ts';
 import { HappenView } from './view.ts';
 
 const COIN = 11;
 const STEP = 5.5; // stacked coins are half a coin apart,
 const MOST = 4; // four at most
 const RECENT = 5; // events in an open timeline
+const STRIP = { wide: 268, mid: 200, narrow: 200, small: 188 }; // the timeline's width, as in styles.css
 
 const tip = (el: HTMLElement, text: string) => {
 	if (text) setTooltip(el, text, { classes: ['happenboard-tip'], delay: 100 });
@@ -45,6 +46,7 @@ export class BoardView extends HappenView {
 		this.drawRanges(header);
 		const scale = header.createDiv({ cls: 'scale' });
 		const axis = scale.createDiv({ cls: 'axis' });
+		if (this.items.some((item) => this.onTimeline(item).earlier)) axis.createSpan({ cls: 'earlier', text: 'Earlier' });
 		for (const { time, label } of this.axis.ticks) {
 			// Shifted by the same share of its own width, so a label at the edge stays inside the axis.
 			const place = this.place(time) * 100;
@@ -78,18 +80,23 @@ export class BoardView extends HappenView {
 		if (open) this.drawBody(details, item);
 	}
 
-	/** Coins that would touch become a stack: the newest in front and in its true place, each older one half behind it. */
+	/** The latest event stands left of the timeline if it has no place on it. Coins that would touch become a stack: the newest in front and in its true place, each older one half behind it. */
 	private drawStrip(row: HTMLElement, item: Item) {
 		const strip = row.createDiv({ cls: 'strip' });
-		const width = this.wide ? 320 : 220;
+		const width = STRIP[this.size];
+		const { placed, earlier } = this.onTimeline(item);
+		if (earlier) {
+			const before = strip.createSpan({ cls: 'earlier' });
+			drawMark(before, earlier, COIN);
+			this.tipEvents(before, [earlier]);
+		}
 		if (item.waiting) {
 			const left = Math.min(1, Math.max(0, this.place(at(item.waiting.time))));
 			strip.createDiv({ cls: ['wait', item.waiting.kind.colour] }).setCssStyles({ left: `${left * 100}%` });
 		}
 		const stacks: { x: number; events: BoardEvent[] }[] = [];
-		for (const event of this.inRange(item).reverse()) {
-			if (at(event.time) > this.now || (this.range === 'Today' && isDay(event.time))) continue; // no place on this axis
-			const x = this.place(at(event.time)) * width;
+		for (const event of placed.reverse()) {
+			const x = this.place(Math.min(at(event.time), this.now)) * width; // a day alone counts as noon, also before noon
 			const stack = stacks[stacks.length - 1];
 			if (stack && stack.x - STEP * (Math.min(stack.events.length, MOST) - 1) - x < COIN + 1) stack.events.push(event);
 			else stacks.push({ x, events: [event] });
@@ -103,8 +110,11 @@ export class BoardView extends HappenView {
 				coin.setCssStyles({ left: `${1 + STEP * i}px` });
 				if (i === 0 && events.length > MOST) coin.addClass('faded');
 			});
-			tip(stack, [...events].reverse().map((e) => `${this.label(e.time)}  ${e.kind.name}: ${e.text}`).join('\n'));
+			this.tipEvents(stack, [...events].reverse());
 		}
+	}
+	private tipEvents(el: HTMLElement, events: BoardEvent[]) {
+		tip(el, events.map((e) => `${this.label(e.time)}  ${e.kind.name}: ${e.text}`).join('\n'));
 	}
 
 	private drawBody(details: HTMLElement, item: Item) {
@@ -122,12 +132,13 @@ export class BoardView extends HappenView {
 		facts.createEl('button', { cls: 'open-note', text: 'Open note' }).addEventListener('click', () => this.openNote(item.path));
 	}
 
-	/** The latest few in the period, and whatever is still open, however old. */
+	/** The latest few in the period, and the latest of all and whatever is still open, however old. */
 	private drawTimeline(parent: HTMLElement, item: Item) {
 		parent.createEl('h3', { text: 'Timeline' });
 		const recent = this.inRange(item).slice(-RECENT);
-		const shown = this.full.has(item.path) ? item.events : item.events.filter((e) => e.open || recent.includes(e));
-		if (!shown.length) parent.createEl('p', { cls: 'none', text: 'Nothing in this period.' });
+		const { earlier } = this.onTimeline(item);
+		const shown = this.full.has(item.path) ? item.events : item.events.filter((e) => e.open || e === earlier || recent.includes(e));
+		if (!shown.length) parent.createEl('p', { cls: 'none', text: 'No events yet.' });
 		const list = parent.createEl('ol');
 		for (const event of [...shown].reverse()) {
 			const row = list.createEl('li');
@@ -174,7 +185,9 @@ export class BoardView extends HappenView {
 		for (const kind of kinds.filter((k) => k.open)) key(open, kind);
 		const happened = group('Happened');
 		for (const kind of kinds.filter((k) => !k.open)) key(happened, kind);
-		footer.createDiv({ text: 'Solid: still open. Outlined: settled, or simply happened.' });
+		const reading = footer.createDiv();
+		reading.createSpan({ text: 'Solid: still open. Outlined: settled, or simply happened.' });
+		reading.createSpan({ text: 'Left of the timeline: the latest event, if it has no place on it.' });
 		const squares = group('Squares');
 		const step = (colour: Colour, text: string) => {
 			const entry = squares.createSpan();

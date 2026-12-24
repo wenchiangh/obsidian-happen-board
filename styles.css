@@ -7,11 +7,11 @@
   --off:#3d3a36;
   --blue:#3f8ae8; --green:#2fa57a; --red:#d9473c; --amber:#c08a10; --pink:#d272bd; --grey:#8f887f; }
 .happenboard {
---strip:320px; min-height:100%; padding:16px 24px 32px; background:var(--bg); color:var(--ink); font:14px/1.45 var(--font-interface); font-variant-numeric:tabular-nums; user-select:text;
+--earlier:52px; --strip:268px; min-height:100%; padding:16px 24px 32px; background:var(--bg); color:var(--ink); font:14px/1.45 var(--font-interface); font-variant-numeric:tabular-nums; user-select:text;
 .inner { max-width:1480px; margin:0 auto; overflow-wrap:anywhere; }
 .blue { --c:var(--blue); } .green { --c:var(--green); } .red { --c:var(--red); } .amber { --c:var(--amber); } .pink { --c:var(--pink); } .grey { --c:var(--grey); }
 *, *::before { box-sizing:border-box; }
-.grid { display:grid; grid-template-columns:176px 146px minmax(0,1fr) var(--strip) 56px; column-gap:20px; align-items:center; }
+.grid { display:grid; grid-template-columns:176px 146px minmax(0,1fr) calc(var(--earlier) + var(--strip)) 56px; column-gap:20px; align-items:center; }
 
 header { padding:0 16px 8px; } header.grid { align-items:end; }
 h1 { font-size:18px; font-weight:650; margin:0; }
@@ -22,8 +22,11 @@ header h1, .asof { overflow:hidden; text-overflow:ellipsis; } header.grid h1 { m
 .range button { all:unset; white-space:nowrap; cursor:pointer; padding:3px 11px; border-radius:5px; font-size:12.5px; color:var(--soft); }
 .range button[aria-pressed=true] { background:var(--card); color:var(--ink); font-weight:550; }
 .scale { display:contents; }
+.axis, .strip { margin-left:var(--earlier); }
 .axis { position:relative; height:16px; font-size:11.5px; color:var(--soft); }
 .axis span { position:absolute; white-space:nowrap; }
+.earlier { position:absolute; top:0; bottom:0; right:100%; width:var(--earlier); padding-right:10px; text-align:center; } &:is(.narrow, .small) .axis .earlier { display:none; }
+.strip .earlier { display:grid; place-items:center; } &:is(.narrow, .small) .strip .earlier { padding-right:6px; }
 .r { text-align:right; }
 header .r { white-space:nowrap; font-size:11.5px; color:var(--soft); }
 
@@ -92,12 +95,12 @@ h1, h2, h3 { line-height:1.45; letter-spacing:0; } h1, .name { color:var(--ink);
 &.narrow .event { grid-template-columns:42px 140px minmax(0,1fr) auto; } &.narrow .what { grid-column:2 / -1; grid-row:2; }
 &.small .event { grid-template-columns:42px minmax(0,1fr) auto; row-gap:2px; } &.small .event .name { grid-area:1 / 2; } &.small .event .last { grid-area:1 / 3; } &.small .kind, &.small .what { grid-column:2 / -1; }
 &.small .bar { flex-wrap:wrap; gap:8px 10px; } &.small .gap { display:none; }
-&.mid { --strip:220px; } &.mid .grid { grid-template-columns:160px 132px minmax(0,1fr) var(--strip) 50px; column-gap:14px; }
-&.narrow { --strip:220px; padding:12px 14px 24px; } &.narrow .grid { grid-template-columns:minmax(0,1fr) 126px var(--strip) 48px; column-gap:12px; row-gap:0; }
+&.mid { --strip:200px; } &.mid .grid { grid-template-columns:160px 132px minmax(0,1fr) calc(var(--earlier) + var(--strip)) 50px; column-gap:14px; }
+&.narrow { --earlier:20px; --strip:200px; padding:12px 14px 24px; } &.narrow .grid { grid-template-columns:minmax(0,1fr) 126px calc(var(--earlier) + var(--strip)) 48px; column-gap:12px; row-gap:0; }
 &.narrow summary { padding:7px 16px; } &.narrow .text { grid-column:1 / -1; grid-row:2; white-space:normal; } &.narrow .body { gap:24px; }
 &.narrow .asof { font-size:12px; margin:0 -8px 0 -4px; } &.narrow .range button { padding:3px 6px; } &.narrow h1 { font-size:16px; }
-&.narrow header { display:flex; flex-wrap:wrap; justify-content:flex-end; } &.narrow .asof { flex:1 0 auto; } &.narrow .scale { display:grid; grid-template-columns:var(--strip) 48px; column-gap:12px; }
-&.small { --strip:220px; padding:12px 10px 24px; } &.small .grid { grid-template-columns:minmax(45%,1fr) auto; column-gap:12px; row-gap:2px; }
+&.narrow header { display:flex; flex-wrap:wrap; justify-content:flex-end; } &.narrow .asof { flex:1 0 auto; } &.narrow .scale { display:grid; grid-template-columns:calc(var(--earlier) + var(--strip)) 48px; column-gap:12px; }
+&.small { --earlier:20px; --strip:188px; padding:12px 10px 24px; } &.small .grid { grid-template-columns:minmax(45%,1fr) auto; column-gap:12px; row-gap:2px; }
 &.small summary { padding:8px 16px; } &.small .strip, &.small .axis { grid-column:1; width:var(--strip); } &.small .axis { margin-top:6px; }
 &.small .text { grid-column:1 / -1; white-space:normal; } &.small .range { grid-column:1 / -1; justify-self:start; }
 &.small .body { grid-template-columns:1fr; gap:14px; }

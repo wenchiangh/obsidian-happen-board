@@ -66,12 +66,16 @@ export function axis(range: Range, times: string[], now: number): Axis {
 		const first = times.reduce((least, t) => (isDay(t) || at(t) < midnight ? least : Math.min(least, at(t))), now);
 		const hours = [0, 3, 6, 9, 12, 15, 18, 21].map((h) => ({ time: hour(h), label: `${h}:00` }));
 		const from = hour(Math.min(8, new Date(first).getHours()));
-		return { start: midnight, from, ticks: hours.filter((t) => t.time > from && t.time < now) };
+		// Every three hours, or every six on a long day, so that the labels stay apart.
+		const step = now - from > 12 * HOUR ? 2 : 1;
+		return { start: midnight, from, ticks: hours.filter((t, i) => i % step === 0 && t.time > from && t.time < now) };
 	}
 	const week = addDays(midnight, -6);
 	const first = times.reduce((least, t) => Math.min(least, at(t)), now);
 	const from = range === '7 days' ? week : Math.min(first - 2 * DAY, week);
-	const step = Math.max(1, Math.round((midnight - from) / DAY / 3.3));
-	const days = [0, 1, 2, 3].map((i) => addDays(midnight, -i * step)).filter((t) => t > from);
+	// Three dates at most, or two if they need a year, so that the labels stay apart.
+	const most = new Date(from).getFullYear() === new Date(now).getFullYear() ? 3 : 2;
+	const step = Math.ceil((midnight - from) / DAY / most);
+	const days = [0, 1, 2].map((i) => addDays(midnight, -i * step)).filter((t) => t > from);
 	return { start: from, from, ticks: days.map((time) => ({ time, label: dayAndMonth(time, now) })) };
 }
