@@ -1,7 +1,7 @@
 // What a board's notes mean. Nothing here is stored: which event speaks for an item, its section, its colour and the
 // warnings are all worked out from the notes each time. No Obsidian in this file, so the tests can run it.
 import type { Table } from './table.ts';
-import { at, DAY, HOUR, isDay, label, past, readTime, type Axis, type Range } from './time.ts';
+import { at, DAY, HOUR, label, past, readTime, type Axis } from './time.ts';
 
 export const COLOURS = ['blue', 'green', 'red', 'amber', 'pink', 'grey'] as const;
 export type Colour = (typeof COLOURS)[number];
@@ -211,15 +211,12 @@ export function readItem(note: Note, events: BoardEvent[], kinds: Map<string, Ki
 	};
 }
 
-/**
- * The events with a place on the timeline, and the latest one if it has none there. So the latest event of an item can
- * always be seen. An event of today without a clock time has no place among today's hours.
- */
-export function onTimeline(events: BoardEvent[], { start }: Axis, range: Range, now: number): { placed: BoardEvent[]; earlier: BoardEvent | undefined } {
-	const happened = events.filter((e) => past(e.time, now) >= -AHEAD);
-	const placed = happened.filter((e) => at(e.time) >= start && !(range === 'Today' && isDay(e.time)));
-	const latest = happened[happened.length - 1];
-	return { placed, earlier: latest && !placed.includes(latest) ? latest : undefined };
+/** The events in the period, and the last one before it. */
+export function onTimeline(events: BoardEvent[], { start }: Axis, now: number): { placed: BoardEvent[]; earlier: BoardEvent | undefined } {
+	return {
+		placed: events.filter((e) => at(e.time) >= start && past(e.time, now) >= -AHEAD),
+		earlier: events.filter((e) => at(e.time) < start).pop(),
+	};
 }
 
 /** Trouble first, then the longest waiting. */
@@ -235,15 +232,16 @@ export function sectionNames(kinds: Map<string, Kind>): string[] {
 
 /**
  * What can go to the archive: older than this many days, counted from when it was settled. What is still open stays, and so
- * do the latest event and the latest thing that happened of an item that isn't closed, because the board shows them.
+ * do the last event before that time and the latest thing that happened of an item that isn't closed: the board shows them.
  */
 export function archivable(events: Map<string, BoardEvent[]>, items: Map<string, Note>, days: number, now: number): BoardEvent[] {
 	const last = (e: BoardEvent) => Math.max(at(e.time), at(e.settled ?? e.time));
 	return [...events].flatMap(([name, list]) => {
 		const note = items.get(name);
 		if (!note) return [];
-		const shown = note.properties.closed ? [] : [latestHappened(list), list[list.length - 1]];
-		return list.filter((e) => !e.archived && !e.open && !e.unsure && last(e) < now - days * DAY && !shown.includes(e));
+		const before = now - days * DAY;
+		const shown = note.properties.closed ? [] : [latestHappened(list), list.filter((e) => at(e.time) < before).pop()];
+		return list.filter((e) => !e.archived && !e.open && !e.unsure && last(e) < before && !shown.includes(e));
 	});
 }
 

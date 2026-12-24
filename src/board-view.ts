@@ -46,7 +46,7 @@ export class BoardView extends HappenView {
 		this.drawRanges(header);
 		const scale = header.createDiv({ cls: 'scale' });
 		const axis = scale.createDiv({ cls: 'axis' });
-		if (this.items.some((item) => this.onTimeline(item).earlier)) axis.createSpan({ cls: 'earlier', text: 'Earlier' });
+		axis.createSpan({ cls: 'earlier', text: 'Earlier' });
 		for (const { time, label } of this.axis.ticks) {
 			// Shifted by the same share of its own width, so a label at the edge stays inside the axis.
 			const place = this.place(time) * 100;
@@ -80,7 +80,7 @@ export class BoardView extends HappenView {
 		if (open) this.drawBody(details, item);
 	}
 
-	/** The latest event stands left of the timeline if it has no place on it. Coins that would touch become a stack: the newest in front and in its true place, each older one half behind it. */
+	/** The last event before the period stands left of the timeline. Coins that would touch become a stack: the newest in front and in its true place, each older one half behind it. */
 	private drawStrip(row: HTMLElement, item: Item) {
 		const strip = row.createDiv({ cls: 'strip' });
 		const width = STRIP[this.size];
@@ -104,7 +104,8 @@ export class BoardView extends HappenView {
 		for (const { x, events } of stacks) {
 			const shown = events.slice(0, MOST).reverse();
 			const stack = strip.createSpan({ cls: 'stack' });
-			stack.setCssStyles({ left: `${x}px`, width: `${COIN + 2 + STEP * (shown.length - 1)}px` });
+			const reach = STEP * (shown.length - 1); // to the left, but not over the event from earlier
+			stack.setCssStyles({ left: `${Math.max(x, reach)}px`, width: `${COIN + 2 + reach}px` });
 			shown.forEach((event, i) => {
 				const coin = drawMark(stack, event, COIN);
 				coin.setCssStyles({ left: `${1 + STEP * i}px` });
@@ -132,7 +133,7 @@ export class BoardView extends HappenView {
 		facts.createEl('button', { cls: 'open-note', text: 'Open note' }).addEventListener('click', () => this.openNote(item.path));
 	}
 
-	/** The latest few in the period, and the latest of all and whatever is still open, however old. */
+	/** The latest few in the period, the last one before it, and whatever is still open, however old. */
 	private drawTimeline(parent: HTMLElement, item: Item) {
 		parent.createEl('h3', { text: 'Timeline' });
 		const recent = this.inRange(item).slice(-RECENT);
@@ -187,7 +188,7 @@ export class BoardView extends HappenView {
 		for (const kind of kinds.filter((k) => !k.open)) key(happened, kind);
 		const reading = footer.createDiv();
 		reading.createSpan({ text: 'Solid: still open. Outlined: settled, or simply happened.' });
-		reading.createSpan({ text: 'Left of the timeline: the latest event, if it has no place on it.' });
+		reading.createSpan({ text: 'Left of the timeline: the last event before the period.' });
 		const squares = group('Squares');
 		const step = (colour: Colour, text: string) => {
 			const entry = squares.createSpan();

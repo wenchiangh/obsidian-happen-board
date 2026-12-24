@@ -204,14 +204,14 @@ export abstract class HappenView extends BasesView {
 		return label(when, this.now);
 	}
 	protected onTimeline(item: Item) {
-		return onTimeline(item.events, this.axis, this.range, this.now);
+		return onTimeline(item.events, this.axis, this.now);
 	}
 	protected inRange(item: Item): BoardEvent[] {
 		return item.events.filter((e) => at(e.time) >= this.axis.start);
 	}
 	/** Where a time is on the axis, from 0 to 1. */
 	protected place(time: number) {
-		return (time - this.axis.from) / (this.now - this.axis.from);
+		return (time - this.axis.from) / Math.max(1, this.now - this.axis.from); // never 0/0, exactly on the hour
 	}
 	protected state(event: BoardEvent): string {
 		if (event.open) return `${lasted(event.time, this.now)} so far`;

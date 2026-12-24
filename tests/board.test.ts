@@ -87,6 +87,12 @@ test('the archive leaves what is still in use', () => {
 	]);
 	assert.deepEqual(archived(30), ['Old.', 'Settled long ago.', 'The latest of a closed item.']);
 	assert.deepEqual(archived(90), []);
+	const quiet = board([note('B')], [
+		'| 2025-10-31 | [[B]] | Note | Older. |  |  |',
+		'| 2025-11-01 | [[B]] | Note | The last one before this period. |  |  |',
+		'| 2026-01-10 09:00 | [[B]] | Note | Today. |  |  |',
+	]);
+	assert.deepEqual(quiet.archived(30), ['Older.']);
 });
 
 test('properties become plain text', () => {
@@ -155,24 +161,23 @@ test('an event of today without a clock time is not in the future', () => {
 	assert.equal(at8('| 2026-01-10 | [[A]], [[B]] | Note |'), 1);
 });
 
-test('the latest event can always be seen, on the timeline or left of it', () => {
+test('the timeline has the events of the period, and the last one before it stands left of it', () => {
 	const seen = (range: Range, now: string, ...times: string[]) => {
 		const items = new Map([['A', { name: 'A', path: 'A.md', properties: {} }]]);
 		const rows = times.map((t) => `| ${t} | [[A]] | Note | ${t} |  |`).join('\n');
 		const table = readTable(`| Time | Item | Kind | What happened | Settled |\n|---|---|---|---|---|\n${rows}`);
 		const events = readEvents([{ ...table, archived: false }], KINDS, items, at(now)).events.get('A') ?? [];
-		const { placed, earlier } = onTimeline(events, axis(range, times, at(now)), range, at(now));
+		const { placed, earlier } = onTimeline(events, axis(range, times, at(now)), at(now));
 		return [placed.map((e) => e.text), earlier?.text];
 	};
 	const [old, last, today] = ['2026-01-01 09:00', '2026-01-09 21:16', '2026-01-10 09:30'];
 	assert.deepEqual(seen('Today', '2026-01-10 10:00', old, last), [[], last]);
-	assert.deepEqual(seen('Today', '2026-01-10 10:00', last, today), [[today], undefined]);
-	assert.deepEqual(seen('7 days', '2026-01-10 10:00', old), [[], old]);
+	assert.deepEqual(seen('Today', '2026-01-10 10:00', old, last, today), [[today], last], 'whatever happened since');
+	assert.deepEqual(seen('7 days', '2026-01-10 10:00', old, last), [[last], old]);
 	assert.deepEqual(seen('All', '2026-01-10 10:00', old, last), [[old, last], undefined]);
-	assert.deepEqual(seen('Today', '2026-01-10 10:00', last, '2026-01-10'), [[], '2026-01-10'], 'a day alone has no hour');
-	assert.deepEqual(seen('7 days', '2026-01-10 08:00', '2026-01-10'), [['2026-01-10'], undefined], 'even before noon');
+	assert.deepEqual(seen('Today', '2026-01-10 08:00', last, '2026-01-10'), [['2026-01-10'], last], 'a day alone belongs to its day, also before noon');
 	assert.deepEqual(seen('Today', '2026-01-10 10:00', last, '2026-01-10 11:00'), [[], last], 'what is still to come is a mistake');
-	assert.deepEqual(seen('Today', '2026-01-10 10:00', last, '2026-01-10 10:05'), [['2026-01-10 10:05'], undefined], 'but clocks differ a little');
+	assert.deepEqual(seen('Today', '2026-01-10 10:00', last, '2026-01-10 10:05'), [['2026-01-10 10:05'], last], 'but clocks differ a little');
 	assert.deepEqual(seen('Today', '2026-01-10 10:00'), [[], undefined]);
 });
 
