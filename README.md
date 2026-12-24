@@ -3,41 +3,44 @@
 The things in your life and work, each with its own events, on one board in
 Obsidian that shows what is happening and what needs you.
 
-Any program can fill a board: it writes notes, and Happenboard only shows them.
-Which types, steps, kinds and sections exist is up to that program.
+People only look at a board; programs, such as AI agents, keep it up to date. They do
+that by changing notes, and Happenboard shows them. Which types, steps, kinds and
+sections exist is up to the board, not to the plugin.
 
 ## A board is a folder
 
 | In the folder | What it holds |
 |---|---|
 | `<name>.base` | the views: the board, Events, Items, Types, Kinds |
-| `Items/` | one note per item. Properties: `type`, `step`, `closed` (a date takes it off the board), and any others, shown as they are, except Obsidian's own `tags`, `aliases` and `cssclasses` |
-| `Types/` | one note per type of item. Property: `steps`, a list in order |
-| `Kinds/` | one note per kind of event. Properties: `order`, `open` (stays open until settled), `section`, `colour`, `icon`, `meaning` |
-| `Events.md` | one table: Time, Item, Kind, What happened, Settled, and any other columns |
-| `Events Archive.md` | old events, moved there with the Archive button, shown under "All" |
+| `Items/` | one note for each thing that is followed until it is finished |
+| `Events.md` | one table with everything that happened to the items |
+| `Types/`, `Kinds/` | the steps of an item, and the kinds of event |
 
-- Times are `2026-01-31` or `2026-01-31 09:30`, in local time. An event has one item, as a link,
-  `[[Item name]]`, so no two items have the same name.
-- Every row starts with `|`, and a `|` in a text is written `\|`. Only a time in Settled settles
-  an event. What can't be read is shown as a warning.
-- Colours: blue, green, red, amber, pink, grey. An open red event turns the item's steps red.
-- Icons: question, play, pause, diamond, dot, triangle, check, cross, or the name of any
-  [Lucide](https://lucide.dev) icon. An unknown one becomes a plain dot.
-- `checked` and `next_check` in the properties of `Events.md` say when the program last
-  looked and when it will look again. The board warns when that is overdue.
-- The view's settings: the board's folder (`folder` in the `.base` file), and for Events after
-  how many days an event can be archived (`archive_after`, 30 if not set). For examples, `now`
-  in the `.base` file stops the board's clock at a time.
+An event either simply happened or stays open until it is settled. From that the board
+works out what needs you, what waits for others and what is only good to know.
 
-A program that writes events reads `Events.md` again right before each change: the
-Archive button may have moved rows since.
+The format is described in the skill, [skills/happenboard](skills/happenboard/SKILL.md),
+for agents and people alike.
 
 ## Use
 
-Needs Obsidian 1.10.2. Build it, then put `main.js`, `manifest.json` and `styles.css` in
-`.obsidian/plugins/happenboard/` in the vault, or link them there, and turn the plugin on.
-Right-click a folder and choose "New happenboard".
+**The plugin** needs Obsidian 1.10.2. Build it with
+`npm install` and `npm run build`, then put `main.js`, `manifest.json` and
+`styles.css` in `.obsidian/plugins/happenboard/` in the vault, or link them there, and turn
+the plugin on. Right-click a folder and choose "New happenboard".
+
+- The board's folder is in the settings of each view. After how many days an event can be
+  archived is in the settings of Events.
+- In Events, a button moves old events to `Events Archive.md`. "All" still shows them.
+- What can't be read is shown as a warning.
+
+**The skill** teaches an agent how to use a board. It follows the open
+[Agent Skills](https://agentskills.io) format: copy the folder `skills/happenboard` to
+where your agent looks for skills. What goes on a board, and when, is up to you: tell your
+agent, or write it into your own workflow.
+
+Always name the board there, for example "keep my board `House/Repairs` up to date". Some
+agents otherwise change its notes without reading the skill.
 
 ## Develop
 
@@ -58,3 +61,5 @@ npm run check   # lint, tests, types and the final build
 
 `board.ts`, `table.ts`, `time.ts` and `moved-folder.ts` don't need Obsidian to run, so
 `tests/` covers them directly.
+
+A change of the format changes the code, the skill and the tests together.
