@@ -1,0 +1,26 @@
+{
+	"name": "obsidian-happen-board",
+	"version": "0.3.0",
+	"description": "The things in your life and work, each with its own events, on one board in Obsidian.",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "node esbuild.config.mjs",
+		"build": "tsc && node esbuild.config.mjs production",
+		"lint": "eslint .",
+		"test": "node --test 'tests/*.test.ts'",
+		"check": "npm run lint && npm test && npm run build"
+	},
+	"devDependencies": {
+		"@eslint/js": "^9.39.5",
+		"@types/node": "^24.19.5",
+		"esbuild": "^0.28.2",
+		"eslint": "^9.39.5",
+		"eslint-plugin-obsidianmd": "^0.6.0",
+		"globals": "^17.15.1",
+		"jiti": "^2.7.0",
+		"obsidian": "^1.16.0",
+		"typescript": "^5.9.3",
+		"typescript-eslint": "^8.77.0"
+	}
+}
