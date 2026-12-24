@@ -2,8 +2,9 @@
 	"id": "happenboard",
 	"name": "Happenboard",
 	"version": "0.3.0",
-	"minAppVersion": "1.10.2",
+	"minAppVersion": "1.10.3",
 	"description": "The things in your life and work, each with its own events, on one board that shows what is happening and what needs you. Any program can write to it.",
-	"author": "",
+	"author": "Wen-Chiang HSIEH",
+	"authorUrl": "https://github.com/wenchiangh",
 	"isDesktopOnly": false
 }

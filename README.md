@@ -24,10 +24,10 @@ for agents and people alike.
 
 ## Use
 
-**The plugin** needs Obsidian 1.10.2. Build it with
-`npm install` and `npm run build`, then put `main.js`, `manifest.json` and
-`styles.css` in `.obsidian/plugins/happenboard/` in the vault, or link them there, and turn
-the plugin on. Right-click a folder and choose "New happenboard".
+**The plugin** needs Obsidian 1.10.3. Download `main.js`, `manifest.json` and `styles.css`
+from the [latest release](https://github.com/wenchiangh/obsidian-happen-board/releases/latest),
+put them in `.obsidian/plugins/happenboard/` in the vault, and turn the plugin on. Then
+right-click a folder and choose "New happenboard".
 
 - The board's folder is in the settings of each view. After how many days an event can be
   archived is in the settings of Events.
@@ -49,6 +49,10 @@ npm install
 npm run dev     # builds again after each change; reload the plugin to see it
 npm run check   # lint, tests, types and the final build
 ```
+
+To try a build, put the same three files, or links to them, in the vault. To publish one,
+set the version in `manifest.json` and `package.json`, then push a tag with that version to
+GitHub: `.github/workflows/release.yml` does the rest.
 
 | In `src/` | What it does |
 |---|---|

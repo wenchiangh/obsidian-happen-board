@@ -1,0 +1,36 @@
+# Pushing a tag such as 0.3.0 builds the plugin and publishes it as a release. Obsidian downloads the files from there.
+name: Release
+
+on:
+  push:
+    tags: ['*.*.*']
+
+jobs:
+  release:
+    # Only on GitHub: other servers that hold a copy of this repository can't publish to it.
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: The tag must be the version in manifest.json
+        run: test "$GITHUB_REF_NAME" = "$(jq -r .version manifest.json)"
+      - run: npm ci
+      - run: npm run check
+      - name: Sign where the files come from
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            main.js
+            manifest.json
+            styles.css
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes main.js manifest.json styles.css
