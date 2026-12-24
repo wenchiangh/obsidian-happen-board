@@ -63,3 +63,7 @@ npm run check   # lint, tests, types and the final build
 `tests/` covers them directly.
 
 A change of the format changes the code, the skill and the tests together.
+
+## License
+
+Copyright 2026 Wen-Chiang HSIEH. Licensed under the [Apache License 2.0](LICENSE).
