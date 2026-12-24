@@ -45,7 +45,11 @@ export class BoardView extends HappenView {
 		this.drawRanges(header);
 		const scale = header.createDiv({ cls: 'scale' });
 		const axis = scale.createDiv({ cls: 'axis' });
-		for (const { time, label } of this.axis.ticks) axis.createSpan({ text: label }).setCssStyles({ left: `${this.place(time) * 100}%` });
+		for (const { time, label } of this.axis.ticks) {
+			// Shifted by the same share of its own width, so a label at the edge stays inside the axis.
+			const place = this.place(time) * 100;
+			axis.createSpan({ text: label }).setCssStyles({ left: `${place}%`, transform: `translateX(-${place}%)` });
+		}
 		scale.createSpan({ cls: 'r', text: 'Changed' });
 	}
 

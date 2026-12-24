@@ -24,9 +24,10 @@ for agents and people alike.
 
 ## Use
 
-**The plugin** needs Obsidian 1.10.3. Download `main.js`, `manifest.json` and `styles.css`
-from the [latest release](https://github.com/wenchiangh/obsidian-happen-board/releases/latest),
-put them in `.obsidian/plugins/happenboard/` in the vault, and turn the plugin on. Then
+**The plugin** needs Obsidian 1.10.3. Install it in Obsidian under Settings, Community
+plugins. Or download `main.js`, `manifest.json` and `styles.css` from the
+[latest release](https://github.com/wenchiangh/obsidian-happen-board/releases/latest), put
+them in `.obsidian/plugins/happenboard/` in the vault, and turn the plugin on. Then
 right-click a folder and choose "New happenboard".
 
 - The board's folder is in the settings of each view. After how many days an event can be
