@@ -98,6 +98,15 @@ table's own header: a board can have more columns than these five.
   board. Write `|` as `\|`.
 - **Settled:** empty.
 
+### Change an open event
+
+If a question or problem stays the same but its details change, reword it in its row, and
+correct its kind if needed. Keep the time: it says since when it has been open.
+
+It is a different question as soon as a "yes" to the old wording would mean something
+else, because the person may answer what they read earlier: "Paint the fence?" and "Leave
+the fence unpainted?" are two. Then settle the old event and add a new one.
+
 ### Settle an event
 
 When a question is answered, a problem is solved, or either no longer matters, put the
@@ -144,9 +153,9 @@ remove `closed`, set `step` to where it stands now, and add an event.
 
 ### Correct a mistake
 
-Change the wrong cell or property. Apart from that, events are never reworded or deleted,
-because they are the history. If you rename an item, change the links in all its rows
-too, also in the archive.
+Change the wrong cell or property. Apart from that, only open events are reworded, and none
+is ever deleted, because they are the history. If you rename an item, change the links in
+all its rows too, also in the archive.
 
 ### Show that the board is current
 
