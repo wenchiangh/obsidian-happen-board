@@ -138,7 +138,10 @@ export class BoardView extends HappenView {
 		parent.createEl('h3', { text: 'Timeline' });
 		const recent = this.inRange(item).slice(-RECENT);
 		const { earlier } = this.onTimeline(item);
-		const shown = this.full.has(item.path) ? item.events : item.events.filter((e) => e.open || e === earlier || recent.includes(e));
+		const short = item.events.filter((e) => e.open || e === earlier || recent.includes(e));
+		const rest = item.events.length - short.length;
+		const full = rest > 0 && this.full.has(item.path);
+		const shown = full ? item.events : short;
 		if (!shown.length) parent.createEl('p', { cls: 'none', text: 'No events yet.' });
 		const list = parent.createEl('ol');
 		for (const event of [...shown].reverse()) {
@@ -153,13 +156,13 @@ export class BoardView extends HappenView {
 			drawMark(icon, event, 12);
 			tip(icon, event.kind.meaning);
 		}
-		const rest = item.events.length - shown.length;
-		if (rest) {
-			parent.createEl('button', { cls: 'more', text: `Show ${rest} earlier` }).addEventListener('click', () => {
-				this.full.add(item.path);
-				this.redraw();
-			});
-		}
+		if (!rest) return;
+		parent.createEl('button', { cls: 'more', text: full ? 'Show fewer' : `Show ${rest} earlier`, attr: { 'aria-expanded': full } }).addEventListener('click', () => {
+			if (full) this.full.delete(item.path);
+			else this.full.add(item.path);
+			this.redraw();
+			if (full) this.backTo('[data-path][open] > summary');
+		});
 	}
 	private dateOr(value: string) {
 		const time = readTime(value);

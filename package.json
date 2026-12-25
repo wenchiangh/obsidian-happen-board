@@ -1,6 +1,6 @@
 {
 	"name": "obsidian-happen-board",
-	"version": "0.4.1",
+	"version": "0.4.2",
 	"description": "The things in your life and work, each with its own events, on one board in Obsidian.",
 	"private": true,
 	"license": "Apache-2.0",

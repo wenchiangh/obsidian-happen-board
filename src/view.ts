@@ -146,14 +146,14 @@ export abstract class HappenView extends BasesView {
 		focus();
 	}
 
-	/** Drawing makes every element anew. This finds the one with the keyboard focus again: the same text in the same item. */
+	/** Drawing makes every element anew. This finds the one with the keyboard focus again: the same text in the same item, or its button that shows more or fewer. */
 	private focused(): () => void {
 		const all = () => Array.from(this.el.querySelectorAll<HTMLElement>('summary, button'));
 		const path = (e: Element) => e.closest('[data-path]')?.getAttribute('data-path');
 		const old = all().find((e) => e === this.el.ownerDocument.activeElement);
 		if (!old) return () => {};
 		const item = path(old) ?? '';
-		const same = (e: HTMLElement) => e.tagName === old.tagName && item === (path(e) ?? '') && (e.tagName === 'SUMMARY' || e.textContent === old.textContent);
+		const same = (e: HTMLElement) => e.tagName === old.tagName && item === (path(e) ?? '') && (e.tagName === 'SUMMARY' || e.textContent === old.textContent || (e.ariaExpanded !== null && old.ariaExpanded !== null));
 		const place = all().filter(same).indexOf(old);
 		return () => (all().filter(same)[place] ?? all().find((e) => item && path(e) === item))?.focus({ preventScroll: true });
 	}
@@ -188,11 +188,17 @@ export abstract class HappenView extends BasesView {
 	protected drawWarnings(parent: HTMLElement) {
 		const shown = this.allWarnings ? this.warnings : this.warnings.slice(0, WARNINGS);
 		for (const text of shown) parent.createEl('p', { cls: 'warn', text });
-		if (shown.length === this.warnings.length) return;
-		parent.createEl('button', { cls: 'more-warnings', text: `Show ${this.warnings.length - shown.length} more warnings` }).addEventListener('click', () => {
-			this.allWarnings = true;
+		if (this.warnings.length <= WARNINGS) return;
+		const text = this.allWarnings ? 'Show fewer warnings' : `Show ${this.warnings.length - shown.length} more warnings`;
+		parent.createEl('button', { cls: 'more-warnings', text, attr: { 'aria-expanded': this.allWarnings } }).addEventListener('click', () => {
+			this.allWarnings = !this.allWarnings;
 			this.redraw();
+			if (!this.allWarnings) this.backTo('.warn');
 		});
+	}
+	/** A list that gets shorter above its button can leave its beginning above the screen. */
+	protected backTo(start: string) {
+		this.el.querySelector(start)?.scrollIntoView({ block: 'nearest' });
 	}
 
 	protected openNote(path: string) {
